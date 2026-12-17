@@ -498,18 +498,21 @@ CREATE POLICY "Authenticated read/write" ON agency_boards
             if (state.logs.length > 50) state.logs.pop();
         }
 
-        // Auth Functions
-        function initSupabaseClient() {
-            const url = localStorage.getItem('agency_sb_url');
-            const key = localStorage.getItem('agency_sb_key');
-            if (url && key && window.supabase) {
-                supabaseClient = window.supabase.createClient(url, key);
-                document.getElementById('syncBadge').textContent = 'متصل بـ Supabase';
-            } else {
-                document.getElementById('syncBadge').textContent = 'وضع محلي';
-            }
-        }
+// Auth Functions
+const SUPABASE_URL = 'https://qjsnapdwsdjwajryuqba.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_vO0pxskffC4nxiL9jd1bPg_6hVAmBeU';
 
+function initSupabaseClient() {
+    if (window.supabase) {
+        supabaseClient = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+        document.getElementById('syncBadge').textContent = 'متصل بمشروع الاختبار';
+    } else {
+        document.getElementById('syncBadge').textContent = 'تعذر تحميل Supabase';
+    }
+}
         async function handleSupabaseLogin() {
             const email = document.getElementById('loginEmail').value.trim();
             const password = document.getElementById('loginPassword').value;
