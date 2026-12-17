@@ -862,31 +862,85 @@ async function loadAppData() {
             openModal('creatorModal');
         }
 
-        function saveCreator() {
-            const id = document.getElementById('editCreatorId').value;
-            const displayName = document.getElementById('cName').value.trim();
-            const username = document.getElementById('cUser').value.trim().replace(/^@/, '');
-            const current = Math.max(0, parseInt(document.getElementById('cCoins').value) || 0);
-            const daysStreamed = Math.max(0, Math.min(31, parseInt(document.getElementById('cDays').value) || 0));
-            const hoursStreamed = Math.max(0, parseFloat(document.getElementById('cHours').value) || 0);
-            const supervisorId = document.getElementById('cSupervisor').value;
-
-            if (!displayName || !username) return showToast('أدخل اسم المبدع واليوزر', true);
-
-            if (id) {
-                const c = state.creators.find(x => x.id === id);
-                if (c) {
-                    Object.assign(c, { displayName, username, current, daysStreamed, hoursStreamed, supervisorId });
-                    addLog(`تعديل إنجازات ${displayName}: ${fmt(current)} عملة | ${daysStreamed} يوم | ${hoursStreamed} ساعة`);
-                }
-            } else {
-                state.creators.push({ id: 'c_' + Date.now(), displayName, username, current, daysStreamed, hoursStreamed, supervisorId });
-                addLog(`إضافة مبدع جديد: ${displayName}`);
-            }
-            closeModal('creatorModal');
-            saveState();
-            showToast('تم حفظ بيانات المبدع');
+async function saveCreator() {
+    const id = document.getElementById('editCreatorId').value;
+    const displayName = document.getElementById('cName').value.trim();
+    const username = document.getElementById('cUser').value.trim().replace(/^@/, '');
+    const current = Math.max(0, parseInt(document.getElementById('cCoins').value) || 0);
+    const daysStreamed = Math.max(0, Math.min(31, parseInt(document.getElementById('cDays').value) || 0));
+    const hoursStreamed = Math.max(0, parseFloat(document.getElementById('cHours').value) || 0);
+    const supervisorId = document.getElementById('cSupervisor').value || null;
+    if (!displayName || !username) {
+        return showToast('أدخل اسم المبدع واليوزر', true);
+    }
+    if (!supabaseClient || !currentUser) {
+        return showToast('يجب تسجيل الدخول أولاً', true);
+    }
+    try {
+        // تحديد الشهر الحالي
+        const today = new Date();
+        const monthKey = [
+            today.getFullYear(),
+            String(today.getMonth() + 1).padStart(2, '0'),
+            '01'
+        ].join('-');
+        let creatorId = id;
+        if (id) {
+            // تعديل بيانات المبدع
+            const { error } = await supabaseClient
+                .from('creators')
+                .update({
+                    full_name: displayName,
+                    username: username,
+                    supervisor_id: supervisorId
+                })
+                .eq('id', id);
+            if (error) throw error;
+        } else {
+            // إضافة مبدع جديد
+            const { data, error } = await supabaseClient
+                .from('creators')
+                .insert({
+                    full_name: displayName,
+                    username: username,
+                    supervisor_id: supervisorId,
+                    created_by: currentUser.id,
+                    status: 'active'
+                })
+                .select('id')
+                .single();
+            if (error) throw error;
+            creatorId = data.id;
         }
+        // حفظ إنجازات الشهر الحالي
+        const { error: performanceError } = await supabaseClient
+            .from('monthly_performance')
+            .upsert({
+                creator_id: creatorId,
+                month_start: monthKey,
+                coins: current,
+                live_days: daysStreamed,
+                live_hours: hoursStreamed,
+                updated_by: currentUser.id
+            }, {
+                onConflict: 'creator_id,month_start'
+            });
+        if (performanceError) throw performanceError;
+        // تحديث البيانات المعروضة
+        await loadAppData();
+        renderAll();
+        closeModal('creatorModal');
+        addLog(
+            id
+                ? `تعديل بيانات وإنجازات ${displayName}`
+                : `إضافة مبدع جديد: ${displayName}`
+        );
+        showToast('تم حفظ بيانات المبدع بنجاح');
+    } catch (error) {
+        console.error('Save Creator Error:', error);
+        showToast('تعذر الحفظ: ' + error.message, true);
+    }
+}
 
         function deleteCreator(id) {
             const c = state.creators.find(x => x.id === id);
