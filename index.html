@@ -555,7 +555,7 @@ function initSupabaseClient() {
         showToast('خطأ في تسجيل الدخول: ' + error.message, true);
     }
 }
-enterApp();
+
 async function syncFromSupabase() {
     if (!supabaseClient || !currentUser) return;
 
