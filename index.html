@@ -523,7 +523,20 @@ function initSupabaseClient() {
             }
         );
 
-        if (error) throw error;
+        if (error) {
+    console.error('Login Function Error:', error);
+    if (error.context) {
+        try {
+            const details = await error.context.json();
+            console.error('Function Response:', details);
+            throw new Error(details.error || JSON.stringify(details));
+        } catch (e) {
+            if (e.message && e.message !== 'Unexpected end of JSON input') throw e;
+            throw error;
+        }
+    }
+    throw error;
+}
         if (!data || !data.session) {
             throw new Error(data?.error || 'تعذر تسجيل الدخول');
         }
