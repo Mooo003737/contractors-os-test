@@ -571,9 +571,8 @@ enterApp();
         }
 
         function enterLocalAdminMode() {
-            currentUser = { id: 'sup_admin', name: 'المدير الرئيسي', email: 'admin@agency.com', role: 'admin' };
-            enterApp();
-        }
+    showToast('الدخول المحلي غير متاح. سجل الدخول بحسابك.', true);
+}
 async function loadAppData() {
     const monthStart = new Date();
     monthStart.setDate(1);
