@@ -556,15 +556,12 @@ function initSupabaseClient() {
     }
 }
 enterApp();
-        async function syncFromSupabase() {
-            if (!supabaseClient) return;
-            const { data } = await supabaseClient.from('agency_boards').select('data').eq('id', BOARD_ID).maybeSingle();
-            if (data && data.data) state = { ...state, ...data.data };
-            supabaseClient.channel('public:agency_boards')
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'agency_boards', filter: `id=eq.${BOARD_ID}` }, p => {
-                    if (p.new && p.new.data) { state = { ...state, ...p.new.data }; renderAll(); }
-                }).subscribe();
-        }
+async function syncFromSupabase() {
+    if (!supabaseClient || !currentUser) return;
+
+    await loadAppData();
+    renderAll();
+}
 
         function enterLocalAdminMode() {
     showToast('الدخول المحلي غير متاح. سجل الدخول بحسابك.', true);
