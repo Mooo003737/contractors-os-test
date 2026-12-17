@@ -514,38 +514,51 @@ function initSupabaseClient() {
     }
 }
         async function handleSupabaseLogin() {
-            const email = document.getElementById('loginEmail').value.trim();
-            const password = document.getElementById('loginPassword').value;
-            if (!email || !password) return showToast('أدخل البريد الإلكتروني وكلمة المرور', true);
-            if (!supabaseClient) return showToast('قم بضبط إعدادات Supabase أولاً أو ادخل بالوضع المحلي', true);
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
 
-            const { data, error } = await supabaseClient.auth.signInWithPassword({
-    email,
-    password
-});
+    if (!email || !password) {
+        return showToast('أدخل البريد الإلكتروني وكلمة المرور', true);
+    }
 
-if (error) {
-    return showToast('خطأ في تسجيل الدخول: ' + error.message, true);
+    if (!supabaseClient) {
+        return showToast('تعذر الاتصال بقاعدة البيانات', true);
+    }
+
+    try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+            email,
+            password
+        });
+
+        if (error) throw error;
+
+        const { data: profile, error: profileError } = await supabaseClient
+            .from('profiles')
+            .select('id, display_name, role, is_active')
+            .eq('id', data.user.id)
+            .single();
+
+        if (profileError || !profile || !profile.is_active) {
+            await supabaseClient.auth.signOut();
+            return showToast('الحساب غير مفعّل أو لا يملك صلاحيات', true);
+        }
+
+        currentUser = {
+            id: profile.id,
+            name: profile.display_name,
+            email: data.user.email,
+            role: profile.role
+        };
+
+        await loadAppData();
+        enterApp();
+
+    } catch (error) {
+        console.error('Login Error:', error);
+        showToast('خطأ في تسجيل الدخول: ' + error.message, true);
+    }
 }
-
-const { data: profile, error: profileError } = await supabaseClient
-    .from('profiles')
-    .select('id, display_name, role, is_active')
-    .eq('id', data.user.id)
-    .single();
-
-if (profileError || !profile || !profile.is_active) {
-    await supabaseClient.auth.signOut();
-    return showToast('الحساب غير مفعّل أو لا يملك ملف صلاحيات.', true);
-}
-
-currentUser = {
-    id: profile.id,
-    name: profile.display_name,
-    email: data.user.email,
-    role: profile.role
-};
-
 enterApp();
         async function syncFromSupabase() {
             if (!supabaseClient) return;
