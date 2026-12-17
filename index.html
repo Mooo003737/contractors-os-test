@@ -1101,10 +1101,22 @@ async function saveCreator()  {
             }
         );
 
-        if (error) throw error;
-        if (!data || !data.success) {
-            throw new Error(data?.error || 'تعذر إنشاء الحساب');
-        }
+        console.log('CREATE SUPERVISOR RESPONSE:', {
+    data: data,
+    error: error
+});
+
+if (error) {
+    throw new Error(error.message || 'خطأ في الاتصال بالدالة');
+}
+
+if (!data || !data.success) {
+    throw new Error(
+        data?.error ||
+        JSON.stringify(data) ||
+        'استجابة غير متوقعة من السيرفر'
+    );
+}
 
         state.supervisors.push({
             id: data.user_id,
