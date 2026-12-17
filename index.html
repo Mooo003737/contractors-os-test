@@ -574,7 +574,54 @@ enterApp();
             currentUser = { id: 'sup_admin', name: 'المدير الرئيسي', email: 'admin@agency.com', role: 'admin' };
             enterApp();
         }
+async function loadAppData() {
+    const monthStart = new Date();
+    monthStart.setDate(1);
+    const monthKey = monthStart.toISOString().slice(0, 10);
 
+    // تحميل المبدعين
+    const { data: creators, error: creatorsError } = await supabaseClient
+        .from('creators')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+    if (creatorsError) throw creatorsError;
+
+    // تحميل أداء الشهر الحالي
+    const { data: performance, error: performanceError } = await supabaseClient
+        .from('monthly_performance')
+        .select('*')
+        .eq('month_start', monthKey);
+
+    if (performanceError) throw performanceError;
+
+    const performanceMap = {};
+
+    (performance || []).forEach(item => {
+        performanceMap[item.creator_id] = item;
+    });
+
+    // ربط بيانات المبدعين بالأداء
+    state.creators = (creators || []).map(creator => {
+        const result = performanceMap[creator.id] || {};
+
+        return {
+            id: creator.id,
+            username: creator.username || '',
+            displayName: creator.full_name || '',
+            current: Number(result.coins || 0),
+            daysStreamed: Number(result.live_days || 0),
+            hoursStreamed: Number(result.live_hours || 0),
+            supervisorId: creator.supervisor_id || '',
+            status: creator.status || 'active',
+            phone: creator.phone || '',
+            country: creator.country || '',
+            level: creator.level || ''
+        };
+    });
+
+    console.log('تم تحميل المبدعين والأداء من Supabase');
+}
         function enterApp() {
             document.getElementById('authScreen').classList.add('hidden');
             document.getElementById('appShell').classList.remove('hidden');
