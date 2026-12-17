@@ -551,9 +551,9 @@ function initSupabaseClient() {
         enterApp();
 
     } catch (error) {
-        console.error('Login Error:', error);
-        showToast('خطأ في تسجيل الدخول: ' + error.message, true);
-    }
+    console.error('Login Error:', error);
+    showToast('سبب الخطأ: ' + error.message, true);
+}
 }
 
 async function syncFromSupabase() {
