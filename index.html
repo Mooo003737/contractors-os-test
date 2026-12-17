@@ -1076,17 +1076,60 @@ async function saveCreator()  {
 }
 
         function openAddSupervisorModal() { openModal('supervisorModal'); }
-        function saveSupervisor() {
-            const name = document.getElementById('sName').value.trim();
-            const email = document.getElementById('sEmail').value.trim();
-            const role = document.getElementById('sRole').value;
-            if (!name || !email) return showToast('أدخل الاسم والبريد الإلكتروني', true);
-            state.supervisors.push({ id: 'sup_' + Date.now(), name, email, role });
-            addLog(`إضافة مشرف جديد: ${name}`);
-            closeModal('supervisorModal');
-            saveState();
-            showToast('تمت إضافة المشرف');
+        async function saveSupervisor() {
+    const name = document.getElementById('sName').value.trim();
+    const username = document.getElementById('sUsername').value.trim().replace(/^@/, '');
+    const password = document.getElementById('sPassword').value;
+
+    if (!name || !username || !password) {
+        return showToast('أدخل الاسم واسم المستخدم وكلمة المرور', true);
+    }
+
+    if (!supabaseClient || !currentUser || currentUser.role !== 'admin') {
+        return showToast('ليس لديك صلاحية إنشاء حسابات المشرفين', true);
+    }
+
+    try {
+        const { data, error } = await supabaseClient.functions.invoke(
+            'create-supervisor',
+            {
+                body: {
+                    name,
+                    username,
+                    password
+                }
+            }
+        );
+
+        if (error) throw error;
+        if (!data || !data.success) {
+            throw new Error(data?.error || 'تعذر إنشاء الحساب');
         }
+
+        state.supervisors.push({
+            id: data.user_id,
+            name,
+            role: 'supervisor',
+            email: ''
+        });
+
+        addLog(`إنشاء حساب مشرف جديد: ${name}`);
+
+        document.getElementById('sName').value = '';
+        document.getElementById('sUsername').value = '';
+        document.getElementById('sPassword').value = '';
+
+        closeModal('supervisorModal');
+        saveState();
+        renderSupervisors();
+
+        showToast('تم إنشاء حساب المشرف بنجاح');
+
+    } catch (error) {
+        console.error('Create supervisor error:', error);
+        showToast(error.message || 'حدث خطأ أثناء إنشاء الحساب', true);
+    }
+}
 
         // Reports, Archive & New Month
         function renderReports() {
