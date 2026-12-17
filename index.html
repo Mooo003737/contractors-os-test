@@ -434,28 +434,12 @@ CREATE POLICY "Authenticated read/write" ON agency_boards
         let currentUser = { email: 'admin@agency.com', name: 'المدير الرئيسي', role: 'admin', id: 'sup_admin' };
 
         let state = {
-            daysLeft: 15,
-            supervisors: [
-                { id: 'sup_admin', name: 'المدير الرئيسي', email: 'admin@agency.com', role: 'admin' },
-                { id: 'sup_1', name: 'مشرف الفريق الأول', email: 'team1@agency.com', role: 'supervisor' }
-            ],
-            creators: [
-                { id: "c1", username: "theseer_abuadam", displayName: "العراف أبو آدم", current: 0, daysStreamed: 0, hoursStreamed: 0, supervisorId: "sup_admin" },
-                { id: "c2", username: "mohamedwahba7918", displayName: "Mohamed Wahba", current: 0, daysStreamed: 0, hoursStreamed: 0, supervisorId: "sup_admin" },
-                { id: "c3", username: "said.roushdy", displayName: "ابو محمود 🔥♥", current: 0, daysStreamed: 0, hoursStreamed: 0, supervisorId: "sup_admin" },
-                { id: "c4", username: "ahmed_elqadi", displayName: "أحمّد القاضي _ المُحامي", current: 0, daysStreamed: 0, hoursStreamed: 0, supervisorId: "sup_1" },
-                { id: "c5", username: "drfatmaelaraby", displayName: "Dr/Fatma ELarby", current: 0, daysStreamed: 0, hoursStreamed: 0, supervisorId: "sup_1" },
-                { id: "c6", username: "teya_mohamed", displayName: "teya_mohamed", current: 0, daysStreamed: 0, hoursStreamed: 0, supervisorId: "sup_1" },
-                { id: "c7", username: "aqrab_m", displayName: "EG 🦂 عقرب 🦂 EG", current: 0, daysStreamed: 0, hoursStreamed: 0, supervisorId: "sup_admin" },
-                { id: "c8", username: "ahmedhassanin988", displayName: "♜ ﺂحـمـدّ HASANEIN ♜", current: 0, daysStreamed: 0, hoursStreamed: 0, supervisorId: "sup_admin" },
-                { id: "c9", username: "marwaebrahim167", displayName: "Marwa ebrahim", current: 0, daysStreamed: 0, hoursStreamed: 0, supervisorId: "sup_1" },
-                { id: "c10", username: "m99.115", displayName: "تجارب محمد 🎬 ☕", current: 0, daysStreamed: 0, hoursStreamed: 0, supervisorId: "sup_1" },
-                { id: "c11", username: "aya.sharkawy3", displayName: "꧁Aya꧂ 🥷 ᰔ ☕", current: 0, daysStreamed: 0, hoursStreamed: 0, supervisorId: "sup_admin" },
-                { id: "c12", username: "mo19947", displayName: "روسيا", current: 0, daysStreamed: 0, hoursStreamed: 0, supervisorId: "sup_1" }
-            ],
-            logs: [],
-            archives: []
-        };
+    daysLeft: [],
+    supervisors: [],
+    creators: [],
+    logs: [],
+    archives: []
+};
 
         const fmt = n => Number(n || 0).toLocaleString('en-US');
         const nowTime = () => new Date().toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
