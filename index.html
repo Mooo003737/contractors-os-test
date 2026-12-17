@@ -942,14 +942,27 @@ async function saveCreator() {
     }
 }
 
-        function deleteCreator(id) {
-            const c = state.creators.find(x => x.id === id);
-            if (!c) return;
-            state.creators = state.creators.filter(x => x.id !== id);
-            addLog(`حذف المبدع: ${c.displayName}`);
-            saveState();
-            showToast('تم حذف المبدع');
-        }
+        async function deleteCreator(id) {
+    const c = state.creators.find(x => x.id === id);
+    if (!c) return;
+    if (!confirm(`هل أنت متأكد من حذف المبدع ${c.displayName}؟`)) {
+        return;
+    }
+    try {
+        const { error } = await supabaseClient
+            .from('creators')
+            .delete()
+            .eq('id', id);
+        if (error) throw error;
+        state.creators = state.creators.filter(x => x.id !== id);
+        addLog(`حذف المبدع: ${c.displayName}`);
+        renderAll();
+        showToast('تم حذف المبدع بنجاح');
+    } catch (error) {
+        console.error('Delete Creator Error:', error);
+        showToast('تعذر حذف المبدع: ' + error.message, true);
+    }
+}
 
         function openProfile(id) {
             const c = state.creators.find(x => x.id === id);
