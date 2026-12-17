@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة إدارة التخرج الفاخرة | 200 ألف عملة • 22 يوم • 60 ساعة</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { cairo: ['Cairo', 'sans-serif'] },
+                    colors: {
+                        gold: {
+                            300: '#FDE68A',
+                            400: '#FBBF24',
+                            500: '#D4AF37',
+                            600: '#B4941F',
+                            700: '#8A6D0B'
+                        },
+                        obsidian: {
+                            950: '#070709',
+                            900: '#0D0D11',
+                            850: '#131319',
+                            800: '#1A1A22',
+                            700: '#262632'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Cairo', sans-serif; background-color: #070709; color: #f4f4f5; }
+        .gold-gradient { background: linear-gradient(135deg, #F5D061 0%, #D4AF37 50%, #9A7B1C 100%); }
+        .gold-text { background: linear-gradient(135deg, #FDE68A, #D4AF37); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .glass-card { background: rgba(19, 19, 25, 0.92); border: 1px solid rgba(212, 175, 55, 0.22); }
+        .glass-card:hover { border-color: rgba(212, 175, 55, 0.45); }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0D0D11; }
+        ::-webkit-scrollbar-thumb { background: #D4AF37; border-radius: 999px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-5 z-[100] hidden items-center gap-3 px-5 py-3 rounded-2xl shadow-2xl border border-gold-500/40 bg-obsidian-850 text-gold-300 font-bold text-sm transition-all">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-gold-400"></i>
+        <span id="toastMsg">تم الحفظ بنجاح</span>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- AUTH SCREEN (Supabase Email/Password Login) -->
+    <!-- ========================================== -->
+    <div id="authScreen" class="fixed inset-0 z-50 bg-obsidian-950 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-md glass-card rounded-3xl p-7 shadow-2xl">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 mx-auto rounded-2xl gold-gradient flex items-center justify-center text-obsidian-950 text-2xl shadow-lg mb-3">
+                    <i class="fa-solid fa-crown"></i>
+                </div>
+                <h1 class="text-2xl font-black gold-text">بوابة إدارة الوكالة الفاخرة</h1>
+                <p class="text-xs text-zinc-400 mt-1">تسجيل الدخول الموحد للمدير الرئيسي والمشرفين عبر Supabase</p>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gold-300 mb-1.5">البريد الإلكتروني</label>
+                    <input id="loginEmail" type="email" dir="ltr" placeholder="admin@agency.com" class="w-full px-4 py-3 rounded-xl bg-obsidian-900 border border-zinc-700 text-white text-sm focus:outline-none focus:border-gold-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gold-300 mb-1.5">كلمة المرور</label>
+                    <input id="loginPassword" type="password" dir="ltr" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-obsidian-900 border border-zinc-700 text-white text-sm focus:outline-none focus:border-gold-500">
+                </div>
+
+                <button onclick="handleSupabaseLogin()" class="w-full py-3 rounded-xl gold-gradient text-obsidian-950 font-black text-sm hover:opacity-95 transition shadow-lg cursor-pointer">
+                    <i class="fa-solid fa-right-to-bracket ml-2"></i> دخول إلى المنصة
+                </button>
+
+                <div class="relative flex py-2 items-center">
+                    <div class="flex-grow border-t border-zinc-800"></div>
+                    <span class="flex-shrink mx-3 text-[11px] text-zinc-500">أو</span>
+                    <div class="flex-grow border-t border-zinc-800"></div>
+                </div>
+
+                <button onclick="enterLocalAdminMode()" class="w-full py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-gold-500/30 text-gold-300 font-bold text-xs transition cursor-pointer">
+                    <i class="fa-solid fa-wand-magic-sparkles ml-1"></i> دخول سريع (وضع المدير المحلي / معاينة)
+                </button>
+
+                <button onclick="openSupabaseModal()" class="w-full py-2 text-[11px] font-bold text-zinc-400 hover:text-gold-400 transition cursor-pointer">
+                    <i class="fa-solid fa-database ml-1"></i> إعدادات الاتصال بـ Supabase وكود SQL
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MAIN APP SHELL                             -->
+    <!-- ========================================== -->
+    <div id="appShell" class="hidden flex-col min-h-screen">
+        <!-- Top Header -->
+        <header class="sticky top-0 z-40 bg-obsidian-900/95 backdrop-blur border-b border-gold-500/20">
+            <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center text-obsidian-950 font-black shadow">
+                        <i class="fa-solid fa-crown"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-base sm:text-lg font-black gold-text">إدارة تخرج الوكالة</h1>
+                            <span id="syncBadge" onclick="openSupabaseModal()" class="cursor-pointer text-[10px] font-bold px-2 py-0.5 rounded-full bg-gold-500/15 text-gold-300 border border-gold-500/30">
+                                محلي
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-zinc-400">الهدف: <span class="text-gold-300 font-bold">200k عملة</span> • <span class="text-cyan-300 font-bold">22 يوم</span> • <span class="text-emerald-300 font-bold">60 ساعة</span></p>
+                    </div>
+                </div>
+
+                <!-- User Info & Actions -->
+                <div class="flex items-center gap-2">
+                    <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-obsidian-800 border border-zinc-800">
+                        <i class="fa-solid fa-user-shield text-gold-400 text-xs"></i>
+                        <div class="text-[11px]">
+                            <div id="currentUserLabel" class="font-bold text-white">المدير الرئيسي</div>
+                            <div id="currentRoleLabel" class="text-gold-400 text-[10px]">Admin</div>
+                        </div>
+                    </div>
+                    <button onclick="openSupabaseModal()" title="إعدادات Supabase" class="p-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-gold-400 border border-gold-500/20 text-xs cursor-pointer">
+                        <i class="fa-solid fa-database"></i>
+                    </button>
+                    <button onclick="handleLogout()" title="تسجيل خروج" class="p-2 rounded-xl bg-obsidian-800 hover:bg-rose-900/50 text-rose-400 border border-rose-500/20 text-xs cursor-pointer">
+                        <i class="fa-solid fa-power-off"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto pb-2">
+                <button onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-tab px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition cursor-pointer gold-gradient text-obsidian-950">
+                    <i class="fa-solid fa-chart-pie ml-1"></i> لوحة التحكم
+                </button>
+                <button onclick="switchTab('creators')" id="tab-creators" class="nav-tab px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer bg-obsidian-800 text-zinc-300 hover:text-gold-300">
+                    <i class="fa-solid fa-users ml-1"></i> إدارة المبدعين
+                </button>
+                <button onclick="switchTab('supervisors')" id="tab-supervisors" class="nav-tab px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer bg-obsidian-800 text-zinc-300 hover:text-gold-300">
+                    <i class="fa-solid fa-user-tie ml-1"></i> المشرفون والصلاحيات
+                </button>
+                <button onclick="switchTab('reports')" id="tab-reports" class="nav-tab px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer bg-obsidian-800 text-zinc-300 hover:text-gold-300">
+                    <i class="fa-solid fa-file-invoice ml-1"></i> التقارير والأرشيف
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-7xl w-full mx-auto px-4 py-5 flex-1 space-y-6">
+
+            <!-- ========================================== -->
+            <!-- SECTION 1: DASHBOARD                       -->
+            <!-- ========================================== -->
+            <section id="section-dashboard" class="space-y-6">
+                <!-- Controls Bar -->
+                <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs font-bold text-gold-300"><i class="fa-regular fa-calendar-days ml-1"></i> الأيام المتبقية بالشهر:</span>
+                        <input id="daysLeftInput" type="number" min="1" max="31" value="15" onchange="updateDaysLeft(this.value)" class="w-20 px-3 py-1.5 rounded-xl bg-obsidian-950 border border-gold-500/40 text-gold-300 font-black text-center text-sm">
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="openAddCreatorModal()" class="px-3.5 py-2 rounded-xl gold-gradient text-obsidian-950 font-black text-xs cursor-pointer"><i class="fa-solid fa-user-plus ml-1"></i> إضافة مبدع</button>
+                        <button onclick="shareToTelegram()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs cursor-pointer"><i class="fa-brands fa-telegram ml-1"></i> مشاركة تليجرام</button>
+                        <button onclick="startNewMonth()" class="px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-gold-500/40 text-gold-300 font-bold text-xs cursor-pointer"><i class="fa-solid fa-rotate ml-1"></i> بدء شهر جديد</button>
+                    </div>
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+                    <div class="glass-card rounded-2xl p-4">
+                        <p class="text-[11px] font-bold text-zinc-400">إجمالي المبدعين</p>
+                        <h3 id="kpiTotalCreators" class="text-2xl font-black text-white mt-1">0</h3>
+                    </div>
+                    <div class="glass-card rounded-2xl p-4">
+                        <p class="text-[11px] font-bold text-zinc-400">إجمالي العملات</p>
+                        <h3 id="kpiTotalCoins" class="text-2xl font-black gold-text mt-1">0</h3>
+                    </div>
+                    <div class="glass-card rounded-2xl p-4">
+                        <p class="text-[11px] font-bold text-zinc-400">حققوا الهدف</p>
+                        <h3 id="kpiCompleted" class="text-2xl font-black text-emerald-400 mt-1">0</h3>
+                    </div>
+                    <div class="glass-card rounded-2xl p-4">
+                        <p class="text-[11px] font-bold text-zinc-400">المتأخرون</p>
+                        <h3 id="kpiLate" class="text-2xl font-black text-rose-400 mt-1">0</h3>
+                    </div>
+                    <div class="glass-card rounded-2xl p-4">
+                        <p class="text-[11px] font-bold text-zinc-400">إجمالي أيام البث</p>
+                        <h3 id="kpiTotalDays" class="text-2xl font-black text-cyan-400 mt-1">0</h3>
+                    </div>
+                    <div class="glass-card rounded-2xl p-4">
+                        <p class="text-[11px] font-bold text-zinc-400">إجمالي ساعات البث</p>
+                        <h3 id="kpiTotalHours" class="text-2xl font-black text-purple-400 mt-1">0</h3>
+                    </div>
+                </div>
+
+                <!-- Leaderboards -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="glass-card rounded-2xl p-5">
+                        <h3 class="text-sm font-black gold-text mb-3 flex items-center gap-2"><i class="fa-solid fa-trophy text-gold-400"></i> ترتيب أفضل المبدعين</h3>
+                        <div id="topCreatorsList" class="space-y-2.5"></div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-5">
+                        <h3 class="text-sm font-black gold-text mb-3 flex items-center gap-2"><i class="fa-solid fa-medal text-gold-400"></i> ترتيب المشرفين حسب إنجازاتهم</h3>
+                        <div id="topSupervisorsList" class="space-y-2.5"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- SECTION 2: CREATORS MANAGEMENT             -->
+            <!-- ========================================== -->
+            <section id="section-creators" class="hidden space-y-4">
+                <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2 flex-1">
+                        <div class="relative flex-1 min-w-[200px]">
+                            <i class="fa-solid fa-magnifying-glass absolute right-3 top-3 text-zinc-500 text-xs"></i>
+                            <input id="searchCreatorInput" type="text" oninput="renderCreatorsTable()" placeholder="ابحث بالاسم أو اليوزر..." class="w-full pr-9 pl-3 py-2 rounded-xl bg-obsidian-950 border border-zinc-700 text-xs text-white focus:outline-none focus:border-gold-500">
+                        </div>
+                        <select id="filterStatus" onchange="renderCreatorsTable()" class="px-3 py-2 rounded-xl bg-obsidian-950 border border-zinc-700 text-xs text-gold-300 font-bold">
+                            <option value="all">كل الحالات</option>
+                            <option value="completed">مكتمل ✅</option>
+                            <option value="active">مستمر ⏳</option>
+                            <option value="late">متأخر ⚠️</option>
+                        </select>
+                        <select id="filterSupervisor" onchange="renderCreatorsTable()" class="px-3 py-2 rounded-xl bg-obsidian-950 border border-zinc-700 text-xs text-zinc-200 font-bold">
+                            <option value="all">كل المشرفين</option>
+                        </select>
+                    </div>
+                    <button onclick="openAddCreatorModal()" class="px-4 py-2 rounded-xl gold-gradient text-obsidian-950 font-black text-xs cursor-pointer">
+                        <i class="fa-solid fa-plus ml-1"></i> إضافة مبدع جديد
+                    </button>
+                </div>
+
+                <!-- Creators Cards / Table -->
+                <div id="creatorsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- SECTION 3: SUPERVISORS & PERMISSIONS       -->
+            <!-- ========================================== -->
+            <section id="section-supervisors" class="hidden space-y-4">
+                <div class="glass-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-black gold-text">إدارة المشرفين والصلاحيات</h2>
+                        <p class="text-xs text-zinc-400">كل مشرف له إيميل وحساب مستقل لمتابعة المبدعين التابعين له فقط، بينما يرى المدير الرئيسي الجميع.</p>
+                    </div>
+                    <button onclick="openAddSupervisorModal()" id="btnAddSupervisor" class="px-4 py-2 rounded-xl gold-gradient text-obsidian-950 font-black text-xs cursor-pointer">
+                        <i class="fa-solid fa-user-plus ml-1"></i> إضافة مشرف
+                    </button>
+                </div>
+
+                <div id="supervisorsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- SECTION 4: REPORTS, ARCHIVE & LOGS         -->
+            <!-- ========================================== -->
+            <section id="section-reports" class="hidden space-y-5">
+                <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="text-base font-black gold-text"><i class="fa-solid fa-chart-line ml-1"></i> التقارير والأرشيف الشهري</h2>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="exportToCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs cursor-pointer"><i class="fa-solid fa-file-excel ml-1"></i> تصدير Excel</button>
+                        <button onclick="exportShareableHTML()" class="px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-gold-500/40 text-gold-300 font-bold text-xs cursor-pointer"><i class="fa-solid fa-file-export ml-1"></i> تقرير HTML شامل</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <!-- Supervisors Report -->
+                    <div class="glass-card rounded-2xl p-5">
+                        <h3 class="text-sm font-black text-gold-300 mb-3">تقرير إنجازات المشرفين</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs text-right">
+                                <thead class="text-zinc-400 border-b border-zinc-800">
+                                    <tr><th class="py-2">المشرف</th><th class="py-2">المبدعون</th><th class="py-2">العملات</th><th class="py-2">الأيام</th><th class="py-2">الساعات</th></tr>
+                                </thead>
+                                <tbody id="supervisorReportBody" class="divide-y divide-zinc-800/60"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Monthly Comparison & Archive -->
+                    <div class="glass-card rounded-2xl p-5">
+                        <h3 class="text-sm font-black text-gold-300 mb-3">مقارنة بين الشهور والأرشيف</h3>
+                        <div id="archiveList" class="space-y-2.5 max-h-64 overflow-y-auto"></div>
+                    </div>
+                </div>
+
+                <!-- Audit Logs -->
+                <div class="glass-card rounded-2xl p-5">
+                    <h3 class="text-sm font-black text-gold-300 mb-3"><i class="fa-solid fa-clock-rotate-left ml-1"></i> سجل تعديلات الأرصدة والإنجازات</h3>
+                    <div id="auditLogsList" class="space-y-2 max-h-64 overflow-y-auto"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODALS                                     -->
+    <!-- ========================================== -->
+
+    <!-- Modal: Add/Edit Creator -->
+    <div id="creatorModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm items-center justify-center p-4">
+        <div class="glass-card rounded-3xl w-full max-w-md p-6">
+            <h3 id="creatorModalTitle" class="text-lg font-black gold-text mb-4">إضافة مبدع جديد</h3>
+            <input type="hidden" id="editCreatorId">
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs text-zinc-400 mb-1">اسم المبدع</label>
+                    <input id="cName" type="text" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-zinc-700 text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-zinc-400 mb-1">يوزر التيك توك</label>
+                    <input id="cUser" type="text" dir="ltr" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-zinc-700 text-sm text-white">
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-[11px] text-zinc-400 mb-1">العملات</label>
+                        <input id="cCoins" type="number" min="0" value="0" class="w-full px-2 py-2 rounded-xl bg-obsidian-950 border border-zinc-700 text-sm text-gold-300 font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-zinc-400 mb-1">أيام البث</label>
+                        <input id="cDays" type="number" min="0" max="31" value="0" class="w-full px-2 py-2 rounded-xl bg-obsidian-950 border border-zinc-700 text-sm text-cyan-300 font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-zinc-400 mb-1">الساعات</label>
+                        <input id="cHours" type="number" min="0" step="0.5" value="0" class="w-full px-2 py-2 rounded-xl bg-obsidian-950 border border-zinc-700 text-sm text-purple-300 font-bold">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs text-zinc-400 mb-1">المشرف المسؤول</label>
+                    <select id="cSupervisor" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-zinc-700 text-sm text-white"></select>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-5">
+                <button onclick="closeModal('creatorModal')" class="px-4 py-2 rounded-xl bg-obsidian-800 text-zinc-300 text-xs font-bold cursor-pointer">إلغاء</button>
+                <button onclick="saveCreator()" class="px-5 py-2 rounded-xl gold-gradient text-obsidian-950 text-xs font-black cursor-pointer">حفظ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Creator Profile -->
+    <div id="profileModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm items-center justify-center p-4">
+        <div class="glass-card rounded-3xl w-full max-w-lg p-6">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <h3 id="profName" class="text-xl font-black gold-text"></h3>
+                    <p id="profUser" class="text-xs text-zinc-400" dir="ltr"></p>
+                </div>
+                <button onclick="closeModal('profileModal')" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="profBody" class="space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- Modal: Add Supervisor -->
+    <div id="supervisorModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm items-center justify-center p-4">
+        <div class="glass-card rounded-3xl w-full max-w-md p-6">
+            <h3 class="text-lg font-black gold-text mb-4">إضافة مشرف جديد</h3>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs text-zinc-400 mb-1">اسم المشرف</label>
+                    <input id="sName" type="text" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-zinc-700 text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-zinc-400 mb-1">البريد الإلكتروني</label>
+                    <input id="sEmail" type="email" dir="ltr" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-zinc-700 text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-zinc-400 mb-1">الصلاحية</label>
+                    <select id="sRole" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-zinc-700 text-sm text-white">
+                        <option value="supervisor">مشرف (يتابع المبدعين التابعين له)</option>
+                        <option value="admin">مدير رئيسي (تحكم كامل)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-5">
+                <button onclick="closeModal('supervisorModal')" class="px-4 py-2 rounded-xl bg-obsidian-800 text-zinc-300 text-xs font-bold cursor-pointer">إلغاء</button>
+                <button onclick="saveSupervisor()" class="px-5 py-2 rounded-xl gold-gradient text-obsidian-950 text-xs font-black cursor-pointer">إضافة</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Supabase Settings -->
+    <div id="supabaseModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm items-center justify-center p-4">
+        <div class="glass-card rounded-3xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
+            <h3 class="text-lg font-black gold-text mb-3"><i class="fa-solid fa-database ml-1"></i> إعدادات الربط مع Supabase</h3>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs text-gold-300 mb-1">Supabase Project URL</label>
+                    <input id="sbUrlInput" type="text" dir="ltr" placeholder="https://xxxx.supabase.co" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-zinc-700 text-xs text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-gold-300 mb-1">Supabase Anon Key</label>
+                    <input id="sbKeyInput" type="password" dir="ltr" placeholder="eyJhbGciOiJIUzI1NiIs..." class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-zinc-700 text-xs text-white">
+                </div>
+                <div class="bg-obsidian-950 border border-gold-500/20 rounded-xl p-3">
+                    <p class="text-[11px] font-bold text-gold-300 mb-1">كود SQL لإنشاء الجدول وصلاحيات RLS في Supabase:</p>
+                    <pre dir="ltr" class="text-[10px] text-emerald-300 overflow-x-auto select-all">CREATE TABLE IF NOT EXISTS agency_boards (
+  id text PRIMARY KEY,
+  data jsonb NOT NULL,
+  updated_at timestamptz DEFAULT now()
+);
+ALTER TABLE agency_boards ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Authenticated read/write" ON agency_boards
+  FOR ALL USING (auth.role() = 'authenticated');</pre>
+                </div>
+            </div>
+            <div class="flex justify-between items-center mt-5">
+                <button onclick="disconnectSupabase()" class="text-xs font-bold text-rose-400 hover:underline cursor-pointer">فصل والعمل محلياً</button>
+                <div class="flex gap-2">
+                    <button onclick="closeModal('supabaseModal')" class="px-4 py-2 rounded-xl bg-obsidian-800 text-zinc-300 text-xs font-bold cursor-pointer">إغلاق</button>
+                    <button onclick="saveSupabaseSettings()" class="px-5 py-2 rounded-xl gold-gradient text-obsidian-950 text-xs font-black cursor-pointer">حفظ واتصال</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const TARGET_COINS = 200000;
+        const TARGET_DAYS = 22;
+        const TARGET_HOURS = 60;
+        const BOARD_ID = 'agency_luxury_v3';
+        const STORAGE_KEY = 'agency_luxury_state_v3';
+
+        let supabaseClient = null;
+        let currentUser = { email: 'admin@agency.com', name: 'المدير الرئيسي', role: 'admin', id: 'sup_admin' };
+
+        let state = {
+            daysLeft: 15,
+            supervisors: [
+                { id: 'sup_admin', name: 'المدير الرئيسي', email: 'admin@agency.com', role: 'admin' },
+                { id: 'sup_1', name: 'مشرف الفريق الأول', email: 'team1@agency.com', role: 'supervisor' }
+            ],
+            creators: [
+                { id: "c1", username: "theseer_abuadam", displayName: "العراف أبو آدم", current: 0, daysStreamed: 0, hoursStreamed: 0, supervisorId: "sup_admin" },
+                { id: "c2", username: "mohamedwahba7918", displayName: "Mohamed Wahba", current: 0, daysStreamed: 0, hoursStreamed: 0, supervisorId: "sup_admin" },
+                { id: "c3", username: "said.roushdy", displayName: "ابو محمود 🔥♥", current: 0, daysStreamed: 0, hoursStreamed: 0, supervisorId: "sup_admin" },
+                { id: "c4", username: "ahmed_elqadi", displayName: "أحمّد القاضي _ المُحامي", current: 0, daysStreamed: 0, hoursStreamed: 0, supervisorId: "sup_1" },
+                { id: "c5", username: "drfatmaelaraby", displayName: "Dr/Fatma ELarby", current: 0, daysStreamed: 0, hoursStreamed: 0, supervisorId: "sup_1" },
+                { id: "c6", username: "teya_mohamed", displayName: "teya_mohamed", current: 0, daysStreamed: 0, hoursStreamed: 0, supervisorId: "sup_1" },
+                { id: "c7", username: "aqrab_m", displayName: "EG 🦂 عقرب 🦂 EG", current: 0, daysStreamed: 0, hoursStreamed: 0, supervisorId: "sup_admin" },
+                { id: "c8", username: "ahmedhassanin988", displayName: "♜ ﺂحـمـدّ HASANEIN ♜", current: 0, daysStreamed: 0, hoursStreamed: 0, supervisorId: "sup_admin" },
+                { id: "c9", username: "marwaebrahim167", displayName: "Marwa ebrahim", current: 0, daysStreamed: 0, hoursStreamed: 0, supervisorId: "sup_1" },
+                { id: "c10", username: "m99.115", displayName: "تجارب محمد 🎬 ☕", current: 0, daysStreamed: 0, hoursStreamed: 0, supervisorId: "sup_1" },
+                { id: "c11", username: "aya.sharkawy3", displayName: "꧁Aya꧂ 🥷 ᰔ ☕", current: 0, daysStreamed: 0, hoursStreamed: 0, supervisorId: "sup_admin" },
+                { id: "c12", username: "mo19947", displayName: "روسيا", current: 0, daysStreamed: 0, hoursStreamed: 0, supervisorId: "sup_1" }
+            ],
+            logs: [],
+            archives: []
+        };
+
+        const fmt = n => Number(n || 0).toLocaleString('en-US');
+        const nowTime = () => new Date().toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
+
+        function showToast(msg, isErr = false) {
+            const t = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            document.getElementById('toastIcon').className = isErr ? 'fa-solid fa-triangle-exclamation text-rose-400' : 'fa-solid fa-circle-check text-gold-400';
+            t.classList.remove('hidden'); t.classList.add('flex');
+            setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 3000);
+        }
+
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); document.getElementById(id).classList.remove('flex'); }
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); document.getElementById(id).classList.add('flex'); }
+
+        // Load Local State
+        function loadLocal() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) state = { ...state, ...JSON.parse(raw) };
+            } catch (e) {}
+        }
+
+        async function saveState() {
+            renderAll();
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+            if (supabaseClient) {
+                try {
+                    await supabaseClient.from('agency_boards').upsert({ id: BOARD_ID, data: state, updated_at: new Date().toISOString() });
+                } catch (e) {}
+            }
+        }
+
+        function addLog(text) {
+            state.logs.unshift({ text, by: currentUser.name, at: nowTime() });
+            if (state.logs.length > 50) state.logs.pop();
+        }
+
+        // Auth Functions
+        function initSupabaseClient() {
+            const url = localStorage.getItem('agency_sb_url');
+            const key = localStorage.getItem('agency_sb_key');
+            if (url && key && window.supabase) {
+                supabaseClient = window.supabase.createClient(url, key);
+                document.getElementById('syncBadge').textContent = 'متصل بـ Supabase';
+            } else {
+                document.getElementById('syncBadge').textContent = 'وضع محلي';
+            }
+        }
+
+        async function handleSupabaseLogin() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            if (!email || !password) return showToast('أدخل البريد الإلكتروني وكلمة المرور', true);
+            if (!supabaseClient) return showToast('قم بضبط إعدادات Supabase أولاً أو ادخل بالوضع المحلي', true);
+
+            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            if (error) return showToast('خطأ في تسجيل الدخول: ' + error.message, true);
+
+            const matchedSup = state.supervisors.find(s => s.email.toLowerCase() === email.toLowerCase());
+            currentUser = matchedSup || { id: data.user.id, name: email.split('@')[0], email, role: 'supervisor' };
+            await syncFromSupabase();
+            enterApp();
+        }
+
+        async function syncFromSupabase() {
+            if (!supabaseClient) return;
+            const { data } = await supabaseClient.from('agency_boards').select('data').eq('id', BOARD_ID).maybeSingle();
+            if (data && data.data) state = { ...state, ...data.data };
+            supabaseClient.channel('public:agency_boards')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'agency_boards', filter: `id=eq.${BOARD_ID}` }, p => {
+                    if (p.new && p.new.data) { state = { ...state, ...p.new.data }; renderAll(); }
+                }).subscribe();
+        }
+
+        function enterLocalAdminMode() {
+            currentUser = { id: 'sup_admin', name: 'المدير الرئيسي', email: 'admin@agency.com', role: 'admin' };
+            enterApp();
+        }
+
+        function enterApp() {
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('appShell').classList.remove('hidden');
+            document.getElementById('appShell').classList.add('flex');
+            document.getElementById('currentUserLabel').textContent = currentUser.name;
+            document.getElementById('currentRoleLabel').textContent = currentUser.role === 'admin' ? 'مدير رئيسي (تحكم كامل)' : 'مشرف فريق';
+            document.getElementById('btnAddSupervisor').style.display = currentUser.role === 'admin' ? 'inline-flex' : 'none';
+            document.getElementById('daysLeftInput').value = state.daysLeft;
+            renderAll();
+            showToast(`مرحباً ${currentUser.name}`);
+        }
+
+        async function handleLogout() {
+            if (supabaseClient) await supabaseClient.auth.signOut();
+            document.getElementById('appShell').classList.add('hidden');
+            document.getElementById('authScreen').classList.remove('hidden');
+        }
+
+        // Supabase Modal
+        function openSupabaseModal() {
+            document.getElementById('sbUrlInput').value = localStorage.getItem('agency_sb_url') || '';
+            document.getElementById('sbKeyInput').value = localStorage.getItem('agency_sb_key') || '';
+            openModal('supabaseModal');
+        }
+        function saveSupabaseSettings() {
+            const url = document.getElementById('sbUrlInput').value.trim();
+            const key = document.getElementById('sbKeyInput').value.trim();
+            if (!url || !key) return showToast('أدخل URL و Anon Key', true);
+            localStorage.setItem('agency_sb_url', url);
+            localStorage.setItem('agency_sb_key', key);
+            initSupabaseClient();
+            closeModal('supabaseModal');
+            showToast('تم حفظ إعدادات Supabase بنجاح');
+        }
+        function disconnectSupabase() {
+            localStorage.removeItem('agency_sb_url');
+            localStorage.removeItem('agency_sb_key');
+            supabaseClient = null;
+            document.getElementById('syncBadge').textContent = 'وضع محلي';
+            closeModal('supabaseModal');
+            showToast('تم العودة للوضع المحلي');
+        }
+
+        // Tabs
+        function switchTab(tab) {
+            ['dashboard', 'creators', 'supervisors', 'reports'].forEach(t => {
+                document.getElementById('section-' + t).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById('tab-' + t);
+                if (t === tab) {
+                    btn.className = 'nav-tab px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition cursor-pointer gold-gradient text-obsidian-950';
+                } else {
+                    btn.className = 'nav-tab px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer bg-obsidian-800 text-zinc-300 hover:text-gold-300';
+                }
+            });
+        }
+
+        // Helper: Creator visibility by Role
+        function getVisibleCreators() {
+            if (currentUser.role === 'admin') return state.creators;
+            return state.creators.filter(c => c.supervisorId === currentUser.id);
+        }
+
+        function getStatus(c) {
+            const coinsOk = c.current >= TARGET_COINS;
+            const daysOk = (c.daysStreamed || 0) >= TARGET_DAYS;
+            const hoursOk = (c.hoursStreamed || 0) >= TARGET_HOURS;
+            if (coinsOk && daysOk && hoursOk) return 'completed';
+            const dailyNeeded = (TARGET_COINS - c.current) / Math.max(1, state.daysLeft);
+            if (dailyNeeded > 15000 || (TARGET_DAYS - (c.daysStreamed || 0)) > state.daysLeft) return 'late';
+            return 'active';
+        }
+
+        function updateDaysLeft(val) {
+            state.daysLeft = Math.max(1, Math.min(31, parseInt(val) || 15));
+            saveState();
+        }
+
+        function renderAll() {
+            renderDashboard();
+            renderSupervisorFilters();
+            renderCreatorsTable();
+            renderSupervisors();
+            renderReports();
+        }
+
+        function renderDashboard() {
+            const list = getVisibleCreators();
+            const coins = list.reduce((s, c) => s + (c.current || 0), 0);
+            const days = list.reduce((s, c) => s + (c.daysStreamed || 0), 0);
+            const hours = list.reduce((s, c) => s + (c.hoursStreamed || 0), 0);
+            const completed = list.filter(c => getStatus(c) === 'completed').length;
+            const late = list.filter(c => getStatus(c) === 'late').length;
+
+            document.getElementById('kpiTotalCreators').textContent = list.length;
+            document.getElementById('kpiTotalCoins').textContent = fmt(coins);
+            document.getElementById('kpiCompleted').textContent = completed;
+            document.getElementById('kpiLate').textContent = late;
+            document.getElementById('kpiTotalDays').textContent = fmt(days);
+            document.getElementById('kpiTotalHours').textContent = fmt(hours);
+
+            // Top Creators
+            const topC = [...list].sort((a, b) => b.current - a.current).slice(0, 5);
+            document.getElementById('topCreatorsList').innerHTML = topC.map((c, i) => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-obsidian-950 border border-zinc-800">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-6 h-6 rounded-lg gold-gradient text-obsidian-950 font-black text-xs flex items-center justify-center">${i + 1}</span>
+                        <div>
+                            <div class="text-xs font-bold text-white">${c.displayName}</div>
+                            <div class="text-[10px] text-zinc-500" dir="ltr">@${c.username}</div>
+                        </div>
+                    </div>
+                    <div class="text-left">
+                        <div class="text-xs font-black text-gold-400">${fmt(c.current)} عملة</div>
+                        <div class="text-[10px] text-zinc-400">${c.daysStreamed || 0} يوم • ${c.hoursStreamed || 0} س</div>
+                    </div>
+                </div>
+            `).join('') || '<p class="text-xs text-zinc-500">لا يوجد مبدعون بعد</p>';
+
+            // Top Supervisors
+            const supStats = state.supervisors.map(s => {
+                const sc = state.creators.filter(c => c.supervisorId === s.id);
+                return {
+                    ...s,
+                    count: sc.length,
+                    coins: sc.reduce((sum, c) => sum + (c.current || 0), 0),
+                    done: sc.filter(c => getStatus(c) === 'completed').length
+                };
+            }).sort((a, b) => b.coins - a.coins);
+
+            document.getElementById('topSupervisorsList').innerHTML = supStats.map((s, i) => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-obsidian-950 border border-zinc-800">
+                    <div>
+                        <div class="text-xs font-bold text-white">${s.name} <span class="text-[10px] text-gold-400">(${s.count} مبدع)</span></div>
+                        <div class="text-[10px] text-zinc-500">${s.email}</div>
+                    </div>
+                    <div class="text-left">
+                        <div class="text-xs font-black text-gold-400">${fmt(s.coins)} عملة</div>
+                        <div class="text-[10px] text-emerald-400">مكتمل: ${s.done}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderSupervisorFilters() {
+            const opts = `<option value="all">كل المشرفين</option>` + state.supervisors.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+            document.getElementById('filterSupervisor').innerHTML = opts;
+            document.getElementById('cSupervisor').innerHTML = state.supervisors.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+        }
+
+        function renderCreatorsTable() {
+            const search = document.getElementById('searchCreatorInput').value.toLowerCase();
+            const fStatus = document.getElementById('filterStatus').value;
+            const fSup = document.getElementById('filterSupervisor').value;
+
+            const filtered = getVisibleCreators().filter(c => {
+                if (search && !c.displayName.toLowerCase().includes(search) && !c.username.toLowerCase().includes(search)) return false;
+                if (fStatus !== 'all' && getStatus(c) !== fStatus) return false;
+                if (fSup !== 'all' && c.supervisorId !== fSup) return false;
+                return true;
+            });
+
+            document.getElementById('creatorsGrid').innerHTML = filtered.map(c => {
+                const st = getStatus(c);
+                const stBadge = st === 'completed'
+                    ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">مكتمل ✅</span>'
+                    : st === 'late'
+                    ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">متأخر ⚠️</span>'
+                    : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">مستمر ⏳</span>';
+
+                const pCoins = Math.min(100, (c.current / TARGET_COINS) * 100).toFixed(0);
+                const pDays = Math.min(100, ((c.daysStreamed || 0) / TARGET_DAYS) * 100).toFixed(0);
+                const pHours = Math.min(100, ((c.hoursStreamed || 0) / TARGET_HOURS) * 100).toFixed(0);
+
+                return `
+                <div class="glass-card rounded-2xl p-4 space-y-3">
+                    <div class="flex justify-between items-start gap-2">
+                        <div>
+                            <div class="font-black text-sm text-white">${c.displayName}</div>
+                            <div class="text-[11px] text-zinc-400" dir="ltr">@${c.username}</div>
+                        </div>
+                        ${stBadge}
+                    </div>
+
+                    <!-- Progress Bars -->
+                    <div class="space-y-2 text-[11px]">
+                        <div>
+                            <div class="flex justify-between mb-0.5"><span class="text-gold-300 font-bold">العملات: ${fmt(c.current)} / 200k</span><span>${pCoins}%</span></div>
+                            <div class="w-full h-1.5 bg-obsidian-950 rounded-full overflow-hidden"><div class="h-full gold-gradient" style="width:${pCoins}%"></div></div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-0.5"><span class="text-cyan-300 font-bold">الأيام: ${c.daysStreamed || 0} / 22</span><span>${pDays}%</span></div>
+                            <div class="w-full h-1.5 bg-obsidian-950 rounded-full overflow-hidden"><div class="h-full bg-cyan-400" style="width:${pDays}%"></div></div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-0.5"><span class="text-purple-300 font-bold">الساعات: ${c.hoursStreamed || 0} / 60</span><span>${pHours}%</span></div>
+                            <div class="w-full h-1.5 bg-obsidian-950 rounded-full overflow-hidden"><div class="h-full bg-purple-400" style="width:${pHours}%"></div></div>
+                        </div>
+                    </div>
+
+                    <div class="text-[11px] text-zinc-400 bg-obsidian-950 p-2 rounded-xl flex justify-between">
+                        <span>المتبقي عملات: <strong class="text-gold-300">${fmt(Math.max(0, TARGET_COINS - c.current))}</strong></span>
+                        <span>متبقي: ${Math.max(0, TARGET_DAYS - (c.daysStreamed || 0))} ي | ${Math.max(0, TARGET_HOURS - (c.hoursStreamed || 0))} س</span>
+                    </div>
+
+                    <div class="flex gap-1.5 pt-1">
+                        <button onclick="openProfile('${c.id}')" class="flex-1 py-1.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-gold-300 text-[11px] font-bold cursor-pointer"><i class="fa-solid fa-id-card ml-1"></i> الملف</button>
+                        <button onclick="openEditCreator('${c.id}')" class="flex-1 py-1.5 rounded-xl gold-gradient text-obsidian-950 text-[11px] font-black cursor-pointer"><i class="fa-solid fa-pen ml-1"></i> تعديل</button>
+                        <button onclick="deleteCreator('${c.id}')" class="px-3 py-1.5 rounded-xl bg-rose-950/60 hover:bg-rose-900 text-rose-300 text-[11px] cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </div>`;
+            }).join('') || '<p class="text-xs text-zinc-500 col-span-full text-center py-8">لا توجد نتائج مطابقة</p>';
+        }
+
+        // Creator CRUD
+        function openAddCreatorModal() {
+            document.getElementById('creatorModalTitle').textContent = 'إضافة مبدع جديد';
+            document.getElementById('editCreatorId').value = '';
+            document.getElementById('cName').value = '';
+            document.getElementById('cUser').value = '';
+            document.getElementById('cCoins').value = 0;
+            document.getElementById('cDays').value = 0;
+            document.getElementById('cHours').value = 0;
+            document.getElementById('cSupervisor').value = currentUser.id;
+            openModal('creatorModal');
+        }
+
+        function openEditCreator(id) {
+            const c = state.creators.find(x => x.id === id);
+            if (!c) return;
+            document.getElementById('creatorModalTitle').textContent = 'تعديل بيانات وإنجازات المبدع';
+            document.getElementById('editCreatorId').value = c.id;
+            document.getElementById('cName').value = c.displayName;
+            document.getElementById('cUser').value = c.username;
+            document.getElementById('cCoins').value = c.current;
+            document.getElementById('cDays').value = c.daysStreamed || 0;
+            document.getElementById('cHours').value = c.hoursStreamed || 0;
+            document.getElementById('cSupervisor').value = c.supervisorId || 'sup_admin';
+            openModal('creatorModal');
+        }
+
+        function saveCreator() {
+            const id = document.getElementById('editCreatorId').value;
+            const displayName = document.getElementById('cName').value.trim();
+            const username = document.getElementById('cUser').value.trim().replace(/^@/, '');
+            const current = Math.max(0, parseInt(document.getElementById('cCoins').value) || 0);
+            const daysStreamed = Math.max(0, Math.min(31, parseInt(document.getElementById('cDays').value) || 0));
+            const hoursStreamed = Math.max(0, parseFloat(document.getElementById('cHours').value) || 0);
+            const supervisorId = document.getElementById('cSupervisor').value;
+
+            if (!displayName || !username) return showToast('أدخل اسم المبدع واليوزر', true);
+
+            if (id) {
+                const c = state.creators.find(x => x.id === id);
+                if (c) {
+                    Object.assign(c, { displayName, username, current, daysStreamed, hoursStreamed, supervisorId });
+                    addLog(`تعديل إنجازات ${displayName}: ${fmt(current)} عملة | ${daysStreamed} يوم | ${hoursStreamed} ساعة`);
+                }
+            } else {
+                state.creators.push({ id: 'c_' + Date.now(), displayName, username, current, daysStreamed, hoursStreamed, supervisorId });
+                addLog(`إضافة مبدع جديد: ${displayName}`);
+            }
+            closeModal('creatorModal');
+            saveState();
+            showToast('تم حفظ بيانات المبدع');
+        }
+
+        function deleteCreator(id) {
+            const c = state.creators.find(x => x.id === id);
+            if (!c) return;
+            state.creators = state.creators.filter(x => x.id !== id);
+            addLog(`حذف المبدع: ${c.displayName}`);
+            saveState();
+            showToast('تم حذف المبدع');
+        }
+
+        function openProfile(id) {
+            const c = state.creators.find(x => x.id === id);
+            if (!c) return;
+            const sup = state.supervisors.find(s => s.id === c.supervisorId);
+            document.getElementById('profName').textContent = c.displayName;
+            document.getElementById('profUser').textContent = '@' + c.username;
+            document.getElementById('profBody').innerHTML = `
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="p-3 rounded-xl bg-obsidian-950 border border-gold-500/20">
+                        <div class="text-[10px] text-zinc-400">العملات</div>
+                        <div class="text-sm font-black text-gold-400 mt-1">${fmt(c.current)}</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-obsidian-950 border border-cyan-500/20">
+                        <div class="text-[10px] text-zinc-400">الأيام</div>
+                        <div class="text-sm font-black text-cyan-400 mt-1">${c.daysStreamed || 0} / 22</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-obsidian-950 border border-purple-500/20">
+                        <div class="text-[10px] text-zinc-400">الساعات</div>
+                        <div class="text-sm font-black text-purple-400 mt-1">${c.hoursStreamed || 0} / 60</div>
+                    </div>
+                </div>
+                <div class="text-xs text-zinc-300 bg-obsidian-950 p-3 rounded-xl space-y-1">
+                    <div>المشرف المسؤول: <strong class="text-gold-300">${sup ? sup.name : 'غير محدد'}</strong></div>
+                    <div>المتبقي للعملات: <strong>${fmt(Math.max(0, TARGET_COINS - c.current))}</strong></div>
+                    <div>المعدل اليومي المطلوب: <strong>${fmt(Math.ceil(Math.max(0, TARGET_COINS - c.current) / Math.max(1, state.daysLeft)))} عملة / يوم</strong></div>
+                </div>`;
+            openModal('profileModal');
+        }
+
+        // Supervisors
+        function renderSupervisors() {
+            document.getElementById('supervisorsList').innerHTML = state.supervisors.map(s => {
+                const sc = state.creators.filter(c => c.supervisorId === s.id);
+                const coins = sc.reduce((sum, c) => sum + (c.current || 0), 0);
+                return `
+                <div class="glass-card rounded-2xl p-4 space-y-2">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="font-black text-sm text-white">${s.name}</div>
+                            <div class="text-[11px] text-zinc-400" dir="ltr">${s.email}</div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${s.role === 'admin' ? 'gold-gradient text-obsidian-950' : 'bg-obsidian-800 text-gold-300'}">${s.role === 'admin' ? 'مدير رئيسي' : 'مشرف'}</span>
+                    </div>
+                    <div class="text-xs text-zinc-300 pt-2 border-t border-zinc-800 flex justify-between">
+                        <span>المبدعون: <strong>${sc.length}</strong></span>
+                        <span class="text-gold-400 font-bold">${fmt(coins)} عملة</span>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function openAddSupervisorModal() { openModal('supervisorModal'); }
+        function saveSupervisor() {
+            const name = document.getElementById('sName').value.trim();
+            const email = document.getElementById('sEmail').value.trim();
+            const role = document.getElementById('sRole').value;
+            if (!name || !email) return showToast('أدخل الاسم والبريد الإلكتروني', true);
+            state.supervisors.push({ id: 'sup_' + Date.now(), name, email, role });
+            addLog(`إضافة مشرف جديد: ${name}`);
+            closeModal('supervisorModal');
+            saveState();
+            showToast('تمت إضافة المشرف');
+        }
+
+        // Reports, Archive & New Month
+        function renderReports() {
+            document.getElementById('supervisorReportBody').innerHTML = state.supervisors.map(s => {
+                const sc = state.creators.filter(c => c.supervisorId === s.id);
+                return `<tr>
+                    <td class="py-2 font-bold text-white">${s.name}</td>
+                    <td class="py-2">${sc.length}</td>
+                    <td class="py-2 text-gold-400 font-bold">${fmt(sc.reduce((a, c) => a + (c.current || 0), 0))}</td>
+                    <td class="py-2">${fmt(sc.reduce((a, c) => a + (c.daysStreamed || 0), 0))}</td>
+                    <td class="py-2">${fmt(sc.reduce((a, c) => a + (c.hoursStreamed || 0), 0))}</td>
+                </tr>`;
+            }).join('');
+
+            document.getElementById('archiveList').innerHTML = (state.archives || []).map(a => `
+                <div class="p-3 rounded-xl bg-obsidian-950 border border-zinc-800 flex justify-between items-center text-xs">
+                    <div>
+                        <div class="font-bold text-gold-300">${a.label}</div>
+                        <div class="text-[10px] text-zinc-500">مكتمل: ${a.completed} / ${a.totalCreators}</div>
+                    </div>
+                    <div class="text-left font-black text-white">${fmt(a.totalCoins)} عملة</div>
+                </div>`).join('') || '<p class="text-xs text-zinc-500 text-center py-4">لا توجد شهور مؤرشفة بعد</p>';
+
+            document.getElementById('auditLogsList').innerHTML = (state.logs || []).map(l => `
+                <div class="p-2.5 rounded-xl bg-obsidian-950 border border-zinc-800/80 flex justify-between items-center text-[11px]">
+                    <span class="text-zinc-200">${l.text}</span>
+                    <span class="text-zinc-500 shrink-0 mr-2">${l.by} • ${l.at}</span>
+                </div>`).join('') || '<p class="text-xs text-zinc-500 text-center py-4">لا توجد تعديلات مسجلة بعد</p>';
+        }
+
+        function startNewMonth() {
+            const label = new Date().toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' });
+            state.archives.unshift({
+                label,
+                totalCoins: state.creators.reduce((s, c) => s + (c.current || 0), 0),
+                completed: state.creators.filter(c => getStatus(c) === 'completed').length,
+                totalCreators: state.creators.length
+            });
+            state.creators = state.creators.map(c => ({ ...c, current: 0, daysStreamed: 0, hoursStreamed: 0 }));
+            addLog(`أرشفة شهر ${label} وبدء شهر جديد`);
+            saveState();
+            showToast('تمت الأرشفة وبدء شهر جديد');
+        }
+
+        // Export & Telegram
+        function exportToCSV() {
+            let csv = "\uFEFFالاسم,اليوزر,العملات,أيام البث,الساعات,الحالة\n";
+            getVisibleCreators().forEach(c => {
+                csv += `"${c.displayName}",${c.username},${c.current},${c.daysStreamed || 0},${c.hoursStreamed || 0},${getStatus(c)}\n`;
+            });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+            a.download = 'تقرير_الوكالة_الفاخرة.csv';
+            a.click();
+            showToast('تم تصدير ملف Excel');
+        }
+
+        function exportShareableHTML() {
+            const rows = getVisibleCreators().map((c, i) => `<tr><td style="padding:8px;border-bottom:1px solid #333;">${i+1}</td><td style="padding:8px;border-bottom:1px solid #333;">${c.displayName} (@${c.username})</td><td style="padding:8px;border-bottom:1px solid #333;color:#d4af37;">${fmt(c.current)}</td><td style="padding:8px;border-bottom:1px solid #333;">${c.daysStreamed||0}/22</td><td style="padding:8px;border-bottom:1px solid #333;">${c.hoursStreamed||0}/60</td></tr>`).join('');
+            const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>تقرير الوكالة</title></head><body style="background:#070709;color:#fff;font-family:sans-serif;padding:24px;"><h1 style="color:#d4af37;">تقرير إنجازات الوكالة</h1><table style="width:100%;border-collapse:collapse;text-align:right;"><thead><tr><th>#</th><th>المبدع</th><th>العملات</th><th>الأيام</th><th>الساعات</th></tr></thead><tbody>${rows}</tbody></table></body></html>`;
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8;' }));
+            a.download = 'تقرير_الوكالة.html';
+            a.click();
+            showToast('تم تصدير تقرير HTML');
+        }
+
+        function shareToTelegram() {
+            let txt = `👑 تقرير تخرج الوكالة 👑\n🎯 200k عملة | 22 يوم | 60 ساعة\n───────────\n`;
+            getVisibleCreators().forEach((c, i) => {
+                txt += `${i+1}. ${c.displayName}: ${fmt(c.current)} عملة | ${c.daysStreamed||0} ي | ${c.hoursStreamed||0} س\n`;
+            });
+            window.open(`https://t.me/share/url?url=${encodeURIComponent(' ')}&text=${encodeURIComponent(txt)}`, '_blank');
+        }
+
+        // Boot
+        loadLocal();
+        initSupabaseClient();
+    </script>
+</body>
+</html>
