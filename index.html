@@ -519,15 +519,34 @@ function initSupabaseClient() {
             if (!email || !password) return showToast('أدخل البريد الإلكتروني وكلمة المرور', true);
             if (!supabaseClient) return showToast('قم بضبط إعدادات Supabase أولاً أو ادخل بالوضع المحلي', true);
 
-            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-            if (error) return showToast('خطأ في تسجيل الدخول: ' + error.message, true);
+            const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+});
 
-            const matchedSup = state.supervisors.find(s => s.email.toLowerCase() === email.toLowerCase());
-            currentUser = matchedSup || { id: data.user.id, name: email.split('@')[0], email, role: 'supervisor' };
-            await syncFromSupabase();
-            enterApp();
-        }
+if (error) {
+    return showToast('خطأ في تسجيل الدخول: ' + error.message, true);
+}
 
+const { data: profile, error: profileError } = await supabaseClient
+    .from('profiles')
+    .select('id, display_name, role, is_active')
+    .eq('id', data.user.id)
+    .single();
+
+if (profileError || !profile || !profile.is_active) {
+    await supabaseClient.auth.signOut();
+    return showToast('الحساب غير مفعّل أو لا يملك ملف صلاحيات.', true);
+}
+
+currentUser = {
+    id: profile.id,
+    name: profile.display_name,
+    email: data.user.email,
+    role: profile.role
+};
+
+enterApp();
         async function syncFromSupabase() {
             if (!supabaseClient) return;
             const { data } = await supabaseClient.from('agency_boards').select('data').eq('id', BOARD_ID).maybeSingle();
