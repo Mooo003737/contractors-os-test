@@ -892,11 +892,7 @@ async function loadAppData() {
             openModal('creatorModal');
         }
 
-async function saveCreator() const { data: authCheck } = await supabaseClient.auth.getUser();
-
-console.log('AUTH CHECK:', authCheck.user);
-console.log('CURRENT USER:', currentUser);
-console.log('SUPERVISOR ID:', supervisorId); {
+async function saveCreator()  {
     const id = document.getElementById('editCreatorId').value;
     const displayName = document.getElementById('cName').value.trim();
     const username = document.getElementById('cUser').value.trim().replace(/^@/, '');
