@@ -899,15 +899,15 @@ async function saveCreator()  {
     const current = Math.max(0, parseInt(document.getElementById('cCoins').value) || 0);
     const daysStreamed = Math.max(0, Math.min(31, parseInt(document.getElementById('cDays').value) || 0));
     const hoursStreamed = Math.max(0, parseFloat(document.getElementById('cHours').value) || 0);
-const supervisorId = currentUser.role === 'admin'
-    ? (document.getElementById('cSupervisor').value || null)
-    : currentUser.id;
+
     if (!displayName || !username) {
         return showToast('أدخل اسم المبدع واليوزر', true);
     }
     if (!supabaseClient || !currentUser) {
         return showToast('يجب تسجيل الدخول أولاً', true);
-    }
+    } const supervisorId = currentUser.role === 'admin'
+    ? (document.getElementById('cSupervisor').value || null)
+    : currentUser.id;
     try {
         // تحديد الشهر الحالي
         const today = new Date();
