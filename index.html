@@ -987,25 +987,38 @@ async function saveCreator() {
 
         // Supervisors
         function renderSupervisors() {
-            document.getElementById('supervisorsList').innerHTML = state.supervisors.map(s => {
-                const sc = state.creators.filter(c => c.supervisorId === s.id);
-                const coins = sc.reduce((sum, c) => sum + (c.current || 0), 0);
-                return `
-                <div class="glass-card rounded-2xl p-4 space-y-2">
-                    <div class="flex justify-between items-start">
-                        <div>
-                            <div class="font-black text-sm text-white">${s.name}</div>
-                            <div class="text-[11px] text-zinc-400" dir="ltr">${s.email}</div>
-                        </div>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${s.role === 'admin' ? 'gold-gradient text-obsidian-950' : 'bg-obsidian-800 text-gold-300'}">${s.role === 'admin' ? 'مدير رئيسي' : 'مشرف'}</span>
-                    </div>
-                    <div class="text-xs text-zinc-300 pt-2 border-t border-zinc-800 flex justify-between">
-                        <span>المبدعون: <strong>${sc.length}</strong></span>
-                        <span class="text-gold-400 font-bold">${fmt(coins)} عملة</span>
-                    </div>
-                </div>`;
-            }).join('');
-        }
+    const container = document.getElementById('supervisorsList');
+
+    if (!state.supervisors || state.supervisors.length === 0) {
+        container.innerHTML = `
+            <div class="text-center text-zinc-400 py-8">
+                لا يوجد مشرفون مسجلون حتى الآن
+            </div>`;
+        return;
+    }
+
+    container.innerHTML = state.supervisors.map(s => {
+        const sc = state.creators.filter(c => c.supervisorId === s.id);
+        const coins = sc.reduce((sum, c) => sum + (c.current || 0), 0);
+
+        return `
+        <div class="glass-card rounded-2xl p-4 space-y-2">
+            <div class="flex justify-between items-start">
+                <div>
+                    <div class="font-black text-sm text-white">${s.name}</div>
+                    <div class="text-[11px] text-zinc-400" dir="ltr">${s.email || ''}</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${s.role === 'admin' ? 'gold-gradient text-obsidian-950' : 'bg-obsidian-800 text-gold-300'}">
+                    ${s.role === 'admin' ? 'مدير رئيسي' : 'مشرف'}
+                </span>
+            </div>
+            <div class="text-xs text-zinc-300 pt-2 border-t border-zinc-800 flex justify-between">
+                <span>المبدعون: <strong>${sc.length}</strong></span>
+                <span class="text-gold-400 font-bold">${fmt(coins)} عملة</span>
+            </div>
+        </div>`;
+    }).join('');
+}
 
         function openAddSupervisorModal() { openModal('supervisorModal'); }
         function saveSupervisor() {
