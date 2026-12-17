@@ -567,9 +567,9 @@ async function syncFromSupabase() {
     showToast('الدخول المحلي غير متاح. سجل الدخول بحسابك.', true);
 }
 async function loadAppData() {
-    const monthStart = new Date();
-    monthStart.setDate(1);
-    const monthKey = monthStart.toISOString().slice(0, 10);
+    const today = new Date();
+    today.setDate(1);
+    const monthKey = today.toISOString().slice(0, 10);
 
     // تحميل المبدعين
     const { data: creators, error: creatorsError } = await supabaseClient
@@ -579,7 +579,7 @@ async function loadAppData() {
 
     if (creatorsError) throw creatorsError;
 
-    // تحميل أداء الشهر الحالي
+    // تحميل أداء الشهر
     const { data: performance, error: performanceError } = await supabaseClient
         .from('monthly_performance')
         .select('*')
@@ -588,12 +588,10 @@ async function loadAppData() {
     if (performanceError) throw performanceError;
 
     const performanceMap = {};
-
     (performance || []).forEach(item => {
         performanceMap[item.creator_id] = item;
     });
 
-    // ربط بيانات المبدعين بالأداء
     state.creators = (creators || []).map(creator => {
         const result = performanceMap[creator.id] || {};
 
@@ -612,7 +610,24 @@ async function loadAppData() {
         };
     });
 
-    console.log('تم تحميل المبدعين والأداء من Supabase');
+    // تحميل المشرفين متاح حاليًا للمدير فقط
+    if (currentUser.role === 'admin') {
+        const { data: profiles, error: profilesError } = await supabaseClient
+            .from('profiles')
+            .select('id, display_name, role, is_active')
+            .eq('is_active', true);
+
+        if (profilesError) throw profilesError;
+
+        state.supervisors = (profiles || []).map(profile => ({
+            id: profile.id,
+            name: profile.display_name,
+            role: profile.role,
+            email: ''
+        }));
+    }
+
+    console.log('تم تحميل بيانات المنصة من Supabase');
 }
         function enterApp() {
             document.getElementById('authScreen').classList.add('hidden');
