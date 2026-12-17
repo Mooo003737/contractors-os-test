@@ -457,21 +457,22 @@ CREATE POLICY "Authenticated read/write" ON agency_boards
 
         // Load Local State
         function loadLocal() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) state = { ...state, ...JSON.parse(raw) };
-            } catch (e) {}
-        }
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
 
-        async function saveState() {
-            renderAll();
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-            if (supabaseClient) {
-                try {
-                    await supabaseClient.from('agency_boards').upsert({ id: BOARD_ID, data: state, updated_at: new Date().toISOString() });
-                } catch (e) {}
-            }
+        if (raw) {
+            const saved = JSON.parse(raw);
+
+            state.logs = Array.isArray(saved.logs) ? saved.logs : [];
+            state.archives = Array.isArray(saved.archives) ? saved.archives : [];
         }
+    } catch (e) {
+        console.error('Local Storage Error:', e);
+    }
+
+    state.creators = [];
+    state.supervisors = [];
+}
 
         function addLog(text) {
             state.logs.unshift({ text, by: currentUser.name, at: nowTime() });
