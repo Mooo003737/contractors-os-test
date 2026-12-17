@@ -504,11 +504,11 @@ function initSupabaseClient() {
     }
 }
         async function handleSupabaseLogin() {
-    const email = document.getElementById('loginEmail').value.trim();
+    const login = document.getElementById('loginEmail').value.trim();
     const password = document.getElementById('loginPassword').value;
 
-    if (!email || !password) {
-        return showToast('أدخل البريد الإلكتروني وكلمة المرور', true);
+    if (!login || !password) {
+        return showToast('أدخل البريد أو اسم المستخدم وكلمة المرور', true);
     }
 
     if (!supabaseClient) {
@@ -516,16 +516,28 @@ function initSupabaseClient() {
     }
 
     try {
-        const { data, error } = await supabaseClient.auth.signInWithPassword({
-            email,
-            password
-        });
+        const { data, error } = await supabaseClient.functions.invoke(
+            'login-with-username',
+            {
+                body: { login, password }
+            }
+        );
 
         if (error) throw error;
+        if (!data || !data.session) {
+            throw new Error(data?.error || 'تعذر تسجيل الدخول');
+        }
+
+        const { error: sessionError } = await supabaseClient.auth.setSession({
+            access_token: data.session.access_token,
+            refresh_token: data.session.refresh_token
+        });
+
+        if (sessionError) throw sessionError;
 
         const { data: profile, error: profileError } = await supabaseClient
             .from('profiles')
-            .select('id, display_name, role, is_active')
+            .select('id, display_name, role, is_active, username')
             .eq('id', data.user.id)
             .single();
 
@@ -538,6 +550,7 @@ function initSupabaseClient() {
             id: profile.id,
             name: profile.display_name,
             email: data.user.email,
+            username: profile.username,
             role: profile.role
         };
 
@@ -545,9 +558,12 @@ function initSupabaseClient() {
         enterApp();
 
     } catch (error) {
-    console.error('Login Error:', error);
-    showToast('سبب الخطأ: ' + error.message, true);
-}
+        console.error('Login Error:', error);
+        showToast(
+            error.message || 'تعذر تسجيل الدخول',
+            true
+        );
+    }
 }
 
 async function syncFromSupabase() {
