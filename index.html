@@ -729,7 +729,7 @@ async function loadAppData() {
 
         // Tabs
         function switchTab(tab) {
-            ['dashboard', 'creators', 'supervisors', 'reports'].forEach(t => {
+['dashboard', 'creators', 'supervisors', 'events', 'reports'].forEach(t => {
                 document.getElementById('section-' + t).classList.toggle('hidden', t !== tab);
                 const btn = document.getElementById('tab-' + t);
                 if (t === tab) {
