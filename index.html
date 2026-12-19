@@ -877,7 +877,30 @@ state.eventNotes = eventNotes || [];
         function updateDaysLeft(val) {
             state.daysLeft = Math.max(1, Math.min(31, parseInt(val) || 15));
             saveState();
-        }
+        } 
+        function openEventModal() {
+    // المدير فقط يستطيع إنشاء فعالية
+    if (!currentUser || currentUser.role !== 'admin') {
+        return showToast('إنشاء الفعاليات متاح للمدير فقط', true);
+    }
+
+    const select = document.getElementById('eSupervisor');
+
+    select.innerHTML = '<option value="">اختر المشرف</option>';
+
+    const supervisors = (state.supervisors || []).filter(
+        supervisor => supervisor.role === 'supervisor'
+    );
+
+    supervisors.forEach(supervisor => {
+        const option = document.createElement('option');
+        option.value = supervisor.id;
+        option.textContent = supervisor.name;
+        select.appendChild(option);
+    });
+
+    openModal('eventModal');
+}
 function renderEvents() {
     const container = document.getElementById('eventsContainer');
 
