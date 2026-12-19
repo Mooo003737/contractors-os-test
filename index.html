@@ -1011,32 +1011,7 @@ async function saveEvent() {
         showToast(error.message || 'تعذر إنشاء الفعالية', true);
     }
 }
-    state.events.forEach(event => {
-        const card = document.createElement('div');
-        card.className = 'glass-card rounded-2xl p-5';
 
-        const title = document.createElement('h3');
-        title.className = 'text-lg font-black gold-text mb-2';
-        title.textContent = event.title || 'فعالية بدون اسم';
-
-        const description = document.createElement('p');
-        description.className = 'text-sm text-zinc-400 mb-3';
-        description.textContent = event.description || 'لا يوجد وصف';
-
-        const status = document.createElement('span');
-        status.className = 'text-xs text-emerald-400';
-        status.textContent = 'الحالة: ' + (event.status || 'مسودة');
-
-        const dates = document.createElement('p');
-        dates.className = 'text-xs text-zinc-500 mt-2';
-        dates.textContent =
-            'من ' + (event.start_date || 'غير محدد') +
-            ' إلى ' + (event.end_date || 'غير محدد');
-
-        card.append(title, description, status, dates);
-        container.appendChild(card);
-    });
-}
         function renderAll() {
     renderDashboard();
     renderSupervisorFilters();
