@@ -684,7 +684,31 @@ async function loadAppData() {
             email: ''
         }));
     }
+// تحميل الفعاليات
+const { data: events, error: eventsError } = await supabaseClient
+    .from('events')
+    .select('*')
+    .order('created_at', { ascending: false });
 
+if (eventsError) throw eventsError;
+state.events = events || [];
+
+// تحميل المبدعين المشاركين في الفعاليات
+const { data: eventCreators, error: eventCreatorsError } = await supabaseClient
+    .from('event_creators')
+    .select('*, creators(id, full_name, username)');
+
+if (eventCreatorsError) throw eventCreatorsError;
+state.eventCreators = eventCreators || [];
+
+// تحميل ملاحظات الفعاليات
+const { data: eventNotes, error: eventNotesError } = await supabaseClient
+    .from('event_notes')
+    .select('*')
+    .order('note_date', { ascending: false });
+
+if (eventNotesError) throw eventNotesError;
+state.eventNotes = eventNotes || [];
     console.log('تم تحميل بيانات المنصة من Supabase');
 }
         function enterApp() {
