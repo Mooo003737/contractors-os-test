@@ -148,8 +148,11 @@ placeholder="البريد الإلكتروني أو اسم المستخدم"
                 </div>
             </div>
 
-            <!-- Navigation Tabs -->
-            <div class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto pb-2">
+            <!-- Navigation Tabs -->  
+            <div class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto pb-2"> 
+                <button onclick="switchTab('events')" id="tab-events" class="nav-tab px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer bg-obsidian-800 text-zinc-300 hover:text-gold-300">
+    <i class="fa-solid fa-calendar-days ml-1"></i> الفعاليات
+</button>
                 <button onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-tab px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition cursor-pointer gold-gradient text-obsidian-950">
                     <i class="fa-solid fa-chart-pie ml-1"></i> لوحة التحكم
                 </button>
