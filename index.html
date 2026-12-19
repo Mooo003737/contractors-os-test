@@ -915,7 +915,75 @@ function renderEvents() {
         container.appendChild(message);
         return;
     }
+async function saveEvent() {
+    if (!currentUser || currentUser.role !== 'admin') {
+        return showToast('إنشاء الفعاليات متاح للمدير فقط', true);
+    }
 
+    const title = document.getElementById('eTitle').value.trim();
+    const supervisorId = document.getElementById('eSupervisor').value;
+    const description = document.getElementById('eDescription').value.trim();
+    const requirements = document.getElementById('eRequirements').value.trim();
+    const target = document.getElementById('eTarget').value.trim();
+    const startDate = document.getElementById('eStartDate').value;
+    const endDate = document.getElementById('eEndDate').value;
+    const prizes = document.getElementById('ePrizes').value.trim();
+
+    if (!title || !supervisorId) {
+        return showToast('أدخل اسم الفعالية واختر المشرف المسؤول', true);
+    }
+
+    if (startDate && endDate && endDate < startDate) {
+        return showToast('تاريخ النهاية يجب أن يكون بعد البداية', true);
+    }
+
+    try {
+        const { data, error } = await supabaseClient
+            .from('events')
+            .insert({
+                title: title,
+                supervisor_id: supervisorId,
+                created_by: currentUser.id,
+                description: description,
+                requirements: requirements,
+                target_description: target,
+                start_date: startDate || null,
+                end_date: endDate || null,
+                prizes: prizes,
+                status: 'draft'
+            })
+            .select()
+            .single();
+
+        if (error) throw error;
+
+        state.events.unshift(data);
+
+        closeModal('eventModal');
+
+        [
+            'eTitle',
+            'eDescription',
+            'eRequirements',
+            'eTarget',
+            'eStartDate',
+            'eEndDate',
+            'ePrizes'
+        ].forEach(id => {
+            document.getElementById(id).value = '';
+        });
+
+        document.getElementById('eSupervisor').value = '';
+
+        renderEvents();
+
+        showToast('تم إنشاء الفعالية بنجاح');
+
+    } catch (error) {
+        console.error('Save Event Error:', error);
+        showToast(error.message || 'تعذر إنشاء الفعالية', true);
+    }
+}
     state.events.forEach(event => {
         const card = document.createElement('div');
         card.className = 'glass-card rounded-2xl p-5';
