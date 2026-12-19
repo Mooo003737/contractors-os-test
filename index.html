@@ -914,6 +914,7 @@ function renderEvents() {
         message.textContent = 'لا توجد فعاليات حتى الآن';
         container.appendChild(message);
         return;
+    } 
     }
 async function saveEvent() {
     if (!currentUser || currentUser.role !== 'admin') {
