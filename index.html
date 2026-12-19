@@ -789,12 +789,13 @@ state.eventNotes = eventNotes || [];
         }
 
         function renderAll() {
-            renderDashboard();
-            renderSupervisorFilters();
-            renderCreatorsTable();
-            renderSupervisors();
-            renderReports();
-        }
+    renderDashboard();
+    renderSupervisorFilters();
+    renderCreatorsTable();
+    renderSupervisors();
+    renderEvents();
+    renderReports();
+}
 
         function renderDashboard() {
             const list = getVisibleCreators();
