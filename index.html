@@ -788,7 +788,47 @@ state.eventNotes = eventNotes || [];
             state.daysLeft = Math.max(1, Math.min(31, parseInt(val) || 15));
             saveState();
         }
+function renderEvents() {
+    const container = document.getElementById('eventsContainer');
 
+    if (!container) return;
+
+    container.replaceChildren();
+
+    if (!state.events || state.events.length === 0) {
+        const message = document.createElement('div');
+        message.className = 'glass-card rounded-2xl p-6 text-center text-zinc-400';
+        message.textContent = 'لا توجد فعاليات حتى الآن';
+        container.appendChild(message);
+        return;
+    }
+
+    state.events.forEach(event => {
+        const card = document.createElement('div');
+        card.className = 'glass-card rounded-2xl p-5';
+
+        const title = document.createElement('h3');
+        title.className = 'text-lg font-black gold-text mb-2';
+        title.textContent = event.title || 'فعالية بدون اسم';
+
+        const description = document.createElement('p');
+        description.className = 'text-sm text-zinc-400 mb-3';
+        description.textContent = event.description || 'لا يوجد وصف';
+
+        const status = document.createElement('span');
+        status.className = 'text-xs text-emerald-400';
+        status.textContent = 'الحالة: ' + (event.status || 'مسودة');
+
+        const dates = document.createElement('p');
+        dates.className = 'text-xs text-zinc-500 mt-2';
+        dates.textContent =
+            'من ' + (event.start_date || 'غير محدد') +
+            ' إلى ' + (event.end_date || 'غير محدد');
+
+        card.append(title, description, status, dates);
+        container.appendChild(card);
+    });
+}
         function renderAll() {
     renderDashboard();
     renderSupervisorFilters();
