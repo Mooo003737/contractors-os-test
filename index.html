@@ -436,7 +436,90 @@ placeholder="البريد الإلكتروني أو اسم المستخدم"
         </div>
     </div>
 </div>
+<!-- Modal: Add Event -->
+<div id="eventModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="glass-card rounded-3xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
 
+        <h3 class="text-lg font-black gold-text mb-5">
+            <i class="fa-solid fa-calendar-plus ml-2"></i>
+            إنشاء فعالية جديدة
+        </h3>
+
+        <div class="space-y-4">
+
+            <div>
+                <label class="block text-xs text-zinc-400 mb-1">اسم الفعالية</label>
+                <input id="eTitle" type="text"
+                    class="w-full px-3 py-3 rounded-xl bg-obsidian-950 border border-zinc-700 text-sm text-white"
+                    placeholder="اسم الفعالية">
+            </div>
+
+            <div>
+                <label class="block text-xs text-zinc-400 mb-1">المشرف المسؤول</label>
+                <select id="eSupervisor"
+                    class="w-full px-3 py-3 rounded-xl bg-obsidian-950 border border-zinc-700 text-sm text-white">
+                    <option value="">اختر المشرف</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs text-zinc-400 mb-1">وصف الفعالية</label>
+                <textarea id="eDescription" rows="3"
+                    class="w-full px-3 py-3 rounded-xl bg-obsidian-950 border border-zinc-700 text-sm text-white"
+                    placeholder="تفاصيل الفعالية..."></textarea>
+            </div>
+
+            <div>
+                <label class="block text-xs text-zinc-400 mb-1">المتطلبات</label>
+                <textarea id="eRequirements" rows="2"
+                    class="w-full px-3 py-3 rounded-xl bg-obsidian-950 border border-zinc-700 text-sm text-white"
+                    placeholder="شروط ومتطلبات المشاركة"></textarea>
+            </div>
+
+            <div>
+                <label class="block text-xs text-zinc-400 mb-1">الهدف المطلوب</label>
+                <input id="eTarget" type="text"
+                    class="w-full px-3 py-3 rounded-xl bg-obsidian-950 border border-zinc-700 text-sm text-white"
+                    placeholder="الهدف من الفعالية">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs text-zinc-400 mb-1">تاريخ البداية</label>
+                    <input id="eStartDate" type="date"
+                        class="w-full px-3 py-3 rounded-xl bg-obsidian-950 border border-zinc-700 text-sm text-white">
+                </div>
+
+                <div>
+                    <label class="block text-xs text-zinc-400 mb-1">تاريخ النهاية</label>
+                    <input id="eEndDate" type="date"
+                        class="w-full px-3 py-3 rounded-xl bg-obsidian-950 border border-zinc-700 text-sm text-white">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs text-zinc-400 mb-1">الجوائز</label>
+                <textarea id="ePrizes" rows="2"
+                    class="w-full px-3 py-3 rounded-xl bg-obsidian-950 border border-zinc-700 text-sm text-white"
+                    placeholder="تفاصيل الجوائز"></textarea>
+            </div>
+
+        </div>
+
+        <div class="flex justify-end gap-2 mt-6">
+            <button onclick="closeModal('eventModal')"
+                class="px-4 py-3 rounded-xl bg-obsidian-800 text-zinc-300 text-xs font-bold">
+                إلغاء
+            </button>
+
+            <button onclick="saveEvent()"
+                class="px-5 py-3 rounded-xl gold-gradient text-obsidian-950 text-xs font-black">
+                إنشاء الفعالية
+            </button>
+        </div>
+
+    </div>
+</div>
     <!-- Modal: Supabase Settings -->
     <div id="supabaseModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm items-center justify-center p-4">
         <div class="glass-card rounded-3xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
